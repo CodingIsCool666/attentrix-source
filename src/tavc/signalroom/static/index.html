@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0c1421">
+    <meta name="description" content="ATTENTRIX turns visible audience cues into calm, glanceable presenter feedback during live Zoom sessions.">
+    <title>ATTENTRIX | Your workspace</title>
+    <link rel="icon" href="/static/favicon.png" type="image/png">
+    <link rel="preload" href="/static/assets/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/static/fonts.css">
+    <link rel="stylesheet" href="/static/base.css">
+    <link rel="stylesheet" href="/static/landing.css">
+    <link rel="stylesheet" href="/static/product.css">
+    <link rel="stylesheet" href="/static/report.css">
+    <link rel="stylesheet" href="/static/replay.css">
+    <link rel="stylesheet" href="/static/responsive.css">
+    <link rel="stylesheet" href="/static/presenter-preview.css">
+    <link rel="stylesheet" href="/static/replay-preview.css">
+    <script type="module" src="/static/app.js"></script>
+    <script type="module" src="/static/landing-replay-preview.js"></script>
+  </head>
+  <body>
+    <!-- Lucide icons, distributed under /static/lucide-LICENSE.txt -->
+    <svg width="0" height="0" aria-hidden="true" class="icon-definitions">
+      <symbol id="arrowRight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+      </symbol>
+    </svg>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <dialog class="confirm-dialog privacy-dialog" id="privacyDialog" aria-labelledby="privacyDialogTitle">
+      <form method="dialog">
+        <p class="kicker dark">Before your first session</p>
+        <h2 id="privacyDialogTitle">Use visible cues with care.</h2>
+        <p>ATTENTRIX estimates observable behavior. It cannot determine a person&rsquo;s thoughts, effort, or intent.</p>
+        <ul class="privacy-dialog-list">
+          <li><strong>Ask first.</strong><span>Tell participants that visible meeting cues will be analyzed locally.</span></li>
+          <li><strong>Keep decisions human.</strong><span>Do not use ATTENTRIX for grading, discipline, attendance, or surveillance.</span></li>
+          <li><strong>Nothing leaves the device.</strong><span>Local replay is optional and off by default. Any video, shared audio, or presenter microphone audio you save remains on this computer.</span></li>
+        </ul>
+        <label class="responsible-use-check" for="responsibleUseAgreement">
+          <input id="responsibleUseAgreement" type="checkbox">
+          <span>I understand these signals are estimates and will use them only to guide my presentation.</span>
+        </label>
+        <div class="dialog-actions">
+          <button class="button button-quiet" value="cancel" type="submit"><span class="button-label">Not now</span></button>
+          <button class="button button-primary" id="acceptPrivacyButton" value="confirm" type="button" disabled><span class="button-label">Agree and continue</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <section class="screen landing-screen is-active" data-screen="landing" aria-label="ATTENTRIX home">
+      <div class="scroll-progress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
+      <a class="skip-link" href="#mainContent">Skip to content</a>
+      <header class="landing-nav">
+        <a class="wordmark" href="#home" aria-label="ATTENTRIX home">
+          <img class="brand-mark" src="/static/attentrix-logo.png" alt="" width="32" height="32" aria-hidden="true">
+          <span class="brand-wordmark-image" aria-hidden="true"><img src="/static/attentrix-wordmark.png" alt="" width="1536" height="1024"></span>
+          <span class="sr-only">ATTENTRIX</span>
+        </a>
+        <nav aria-label="Primary navigation">
+          <a href="#product">Presenter view</a>
+          <a href="#landingReplayPreview">Replay</a>
+          <a href="#privacy">Privacy</a>
+          <button class="button button-quiet button-small" id="headerStartButton" type="button"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg><span class="button-label">New session</span></button>
+        </nav>
+      </header>
+
+      <main id="mainContent">
+        <section class="hero" id="home">
+          <img class="hero-image" src="/static/assets/presenter-auditorium.jpg" alt="" width="2400" height="1600" fetchpriority="high" aria-hidden="true">
+          <div class="hero-shade" aria-hidden="true"></div>
+          <div class="hero-content">
+            <h1 class="hero-brand-title">Your presenter<br><em>workspace.</em></h1>
+            <p class="hero-copy">Follow the room during a Zoom talk or review a recording alongside its audience timeline.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" id="startSessionButton" type="button"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /> </svg><span class="button-label">Start a session</span></button>
+              <button class="button button-quiet" id="analyzeRecordingButton" type="button"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z" /> </svg><span class="button-label">Analyze a recording</span></button>
+            </div>
+            <button class="demo-link" id="landingDemoButton" type="button"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" /> </svg><span>Explore the guided demo</span></button>
+          </div>
+          <aside class="background-analysis-notice" id="backgroundAnalysisNotice" aria-live="polite" hidden>
+            <div class="background-analysis-heading">
+              <span class="analysis-activity" aria-hidden="true"></span>
+              <div>
+                <strong id="backgroundAnalysisTitle">Recording analysis</strong>
+                <span id="backgroundAnalysisCopy">Preparing the local model</span>
+              </div>
+              <strong id="backgroundAnalysisPercent">0%</strong>
+            </div>
+            <progress id="backgroundAnalysisProgress" aria-label="Background recording analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%" max="100" value="0">0%</progress>
+            <div class="background-analysis-actions">
+              <button class="button button-primary button-small" id="backgroundAnalysisOpenButton" type="button"><span class="button-label">View progress</span></button>
+              <button class="button button-quiet button-small" id="backgroundAnalysisDismissButton" type="button" hidden><span class="button-label">Dismiss</span></button>
+            </div>
+          </aside>
+          <div class="local-note"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /> </svg><span id="landingPrivacyNote">Runs locally. Video and selected replay audio are saved only when you turn on local replay.</span></div>
+        </section>
+
+        <section class="product-band" id="product">
+          <div class="section-heading product-section-heading" data-reveal>
+            <h2>The presenter view</h2>
+            <p>Keep the gallery and your next step in view together. The sample below shows six people and the feedback a presenter would see.</p>
+          </div>
+          <figure class="presenter-preview" data-ui aria-label="Example ATTENTRIX presenter dashboard" data-reveal>
+            <div class="presenter-topbar"><span class="presenter-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M3 9h12"/></svg>Presenter view</span><span class="presenter-mode">Sample session</span></div>
+            <div class="presenter-body">
+              <div class="presenter-gallery" id="landingPreviewGrid"></div>
+
+<div class="presenter-guidance">
+  <div class="presenter-recommendation">
+    <span class="presenter-section-label">Room guidance</span>
+    <h3>Check in soon</h3>
+    <p>Finish this point, then ask if a second example would help.</p>
+    <div class="presenter-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Continue and check in</div>
+  </div>
+  <div class="presenter-stats">
+    <div class="presenter-section-label">Visible cues <span>6 people</span></div>
+    <dl>
+      <div class="presenter-stat" data-cue="highly-engaged"><dt>Highly engaged</dt><dd>1</dd><span class="presenter-meter" aria-hidden="true"><i></i></span></div>
+      <div class="presenter-stat" data-cue="following"><dt>Following</dt><dd>3</dd><span class="presenter-meter" aria-hidden="true"><i></i></span></div>
+      <div class="presenter-stat" data-cue="confused"><dt>Confused</dt><dd>1</dd><span class="presenter-meter" aria-hidden="true"><i></i></span></div>
+      <div class="presenter-stat" data-cue="drifting"><dt>Drifting</dt><dd>1</dd><span class="presenter-meter" aria-hidden="true"><i></i></span></div>
+    </dl>
+  </div>
+</div>
+            </div>
+            <figcaption class="presenter-footnote"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Processed on your computer</span><span>Local replay off</span></figcaption>
+          </figure>
+          <p class="presenter-disclosure">Illustrative preview. Sample participants and cues; no meeting is being analyzed.</p>
+        </section>
+
+        <section class="signal-band" aria-labelledby="signalsTitle">
+          <div class="section-heading compact" data-reveal>
+            <h2 id="signalsTitle">Reading the room</h2>
+            <p>These cues describe visible behavior. Check in with the room before drawing conclusions.</p>
+          </div>
+          <div class="signal-columns">
+            <article class="signal-column signal-highly-engaged" data-reveal>
+              <h3>Highly engaged</h3>
+              <p class="signal-action">Go deeper.</p>
+              <p class="signal-detail">Build on the momentum when attention cues are especially strong.</p>
+            </article>
+            <article class="signal-column signal-following" data-reveal>
+              <h3>Following</h3>
+              <p class="signal-action">Keep the rhythm.</p>
+              <p class="signal-detail">Hold the current pace while visible attention cues remain steady.</p>
+            </article>
+            <article class="signal-column signal-confused" data-reveal>
+              <h3>Confused</h3>
+              <p class="signal-action">Clarify the idea.</p>
+              <p class="signal-detail">Check understanding while visible attention is still present.</p>
+            </article>
+            <article class="signal-column signal-drift" data-reveal>
+              <h3>Attention drift</h3>
+              <p class="signal-action">Change the energy.</p>
+              <p class="signal-detail">Invite participation or adjust the pace when attention cues drop.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="replay-preview-section" id="landingReplayPreview" aria-labelledby="landingReplayPreviewTitle">
+          <div class="replay-preview-heading">
+            <div><h2 id="landingReplayPreviewTitle">Revisit a turning point</h2></div>
+            <p>Move through this sample talk to see how the room changes during a worked example.</p>
+          </div>
+          <div class="replay-preview-shell" data-ui>
+            <div class="replay-preview-topbar">
+              <span class="replay-preview-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10M7 12h6M7 16h3"/></svg>Session review</span>
+              <span class="replay-preview-badge">Interactive sample</span>
+            </div>
+            <div class="replay-preview-body">
+              <div class="replay-preview-timeline-panel">
+                <div class="replay-preview-timeline-heading"><div><span>Room timeline</span><h3>A session at a glance</h3></div><span class="replay-preview-duration">12 min<span>Sample session</span></span></div>
+                <div class="replay-preview-chart" aria-hidden="true">
+                  <div class="replay-preview-bars"></div>
+                  <span class="replay-preview-playhead"><i></i></span>
+                  <div class="replay-preview-chart-labels"><span>100%</span><span>0%</span></div>
+                </div>
+                <div class="replay-preview-axis" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span></div>
+                <div class="replay-preview-scrubber">
+                  <label for="landingReplayPreviewRange">Explore the timeline</label>
+                  <output for="landingReplayPreviewRange">04:30</output>
+                  <input id="landingReplayPreviewRange" type="range" min="0" max="720" step="15" value="270" aria-valuetext="04:30, Worked example" aria-describedby="landingReplayPreviewNote">
+                </div>
+                <fieldset class="replay-preview-chapters" aria-label="Explore sample moments">
+                  <button type="button" aria-pressed="false"><span>01:30</span>Opening<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h8M8 4l4 4-4 4"/></svg></button>
+                  <button type="button" aria-pressed="true"><span>04:30</span>Worked example<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h8M8 4l4 4-4 4"/></svg></button>
+                  <button type="button" aria-pressed="false"><span>09:30</span>Discussion<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h8M8 4l4 4-4 4"/></svg></button>
+                </fieldset>
+              </div>
+              <aside class="replay-preview-insight" aria-label="Room cues at the selected time">
+                <div class="replay-preview-insight-top"><span>At this moment</span><span data-replay-preview-time>04:30</span></div>
+                <div class="replay-preview-response" aria-live="polite" aria-atomic="true">
+                  <p class="replay-preview-focus replay-preview-cue-2"><strong data-replay-preview-value>35<span>%</span></strong><span data-replay-preview-cue>Confused</span></p>
+                  <h3 data-replay-preview-title>Pause and check in</h3><p data-replay-preview-detail>Try another explanation or ask a quick question.</p>
+                </div>
+                <dl class="replay-preview-distribution">
+                  <div class="replay-preview-cue-0"><dt><i aria-hidden="true"></i>Highly engaged</dt><dd>9%</dd></div>
+                  <div class="replay-preview-cue-1"><dt><i aria-hidden="true"></i>Following</dt><dd>48%</dd></div>
+                  <div class="replay-preview-cue-2"><dt><i aria-hidden="true"></i>Confused</dt><dd>35%</dd></div>
+                  <div class="replay-preview-cue-3"><dt><i aria-hidden="true"></i>Drifting</dt><dd>8%</dd></div>
+                </dl>
+              </aside>
+            </div>
+            <p class="replay-preview-sample-note" id="landingReplayPreviewNote">Illustrative timeline with sample cues and selected example moments. These are estimates of visible behavior, not direct measures of attention.</p>
+          </div>
+          <div class="replay-preview-features">
+            <article><h3>Replay in context</h3><p>Scrub a chosen recording or an opt-in local replay. Room guidance, visible cues, and the timeline follow the same moment.</p></article>
+            <article><h3>Keep the overview</h3><p>Review the room-level summary after the session. Export the timeline as CSV and the summary as JSON.</p></article>
+            <article><h3>Choose what you save</h3><p>Local replay is off by default. Shared audio and presenter microphone audio are optional replay tracks; neither is analyzed.</p></article>
+          </div>
+          <p class="replay-preview-local-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Recordings and reports stay on your computer.</p>
+        </section>
+
+        <section class="privacy-band" id="privacy">
+          <div data-reveal>
+            <h2>Your meeting stays on your computer</h2>
+          </div>
+          <div class="privacy-list" data-reveal>
+            <p><strong>Audio is your choice</strong><span>ATTENTRIX analyzes video only. Shared audio and presenter microphone audio are optional replay tracks and are never analyzed.</span></p>
+            <p><strong id="videoPrivacyTitle">You choose what is saved</strong><span id="videoPrivacyCopy">Local replay is off by default. Saved and uploaded video remains on this computer.</span></p>
+            <p><strong>No identity claims</strong><span>Visible tiles receive temporary session labels.</span></p>
+          </div>
+        </section>
+
+        <section class="landing-cta" data-reveal>
+          <h2>Ready to present?</h2>
+          <button class="button button-primary button-action" id="footerStartButton" type="button"><span class="button-label">Start a session</span><span class="button-glyph" aria-hidden="true"><svg width="18" height="18"><use href="#arrowRight"/></svg></span></button>
+        </section>
+      </main>
+
+      <footer class="landing-footer">
+        <span class="footer-brand"><img src="/static/attentrix-wordmark.png" alt="ATTENTRIX" width="1536" height="1024"></span>
+        <span>Local presenter feedback <span id="productVersion"></span></span>
+      </footer>
+    </section>
+
+    <section class="screen product-screen" data-screen="setup" aria-label="Set up ATTENTRIX">
+      <header class="product-header">
+        <button class="wordmark wordmark-button" id="setupHomeButton" type="button" aria-label="Return to ATTENTRIX home">
+          <img class="brand-mark dark-mark" src="/static/attentrix-logo.png" alt="" width="32" height="32" aria-hidden="true">
+          <span class="brand-wordmark-image" aria-hidden="true"><img src="/static/attentrix-wordmark.png" alt="" width="1536" height="1024"></span>
+          <span class="sr-only">ATTENTRIX</span>
+        </button>
+        <span class="header-context">Session setup</span>
+        <button class="button button-quiet button-small" id="setupExitButton" type="button"><span class="button-label">Exit setup</span></button>
+      </header>
+
+      <main class="setup-shell">
+        <aside class="setup-progress" aria-label="Setup progress">
+          <p class="kicker dark">Before you begin</p>
+          <ol>
+            <li class="is-current" data-setup-step="1"><span>1</span><strong>Window</strong><small>Select the Zoom gallery</small></li>
+            <li data-setup-step="2"><span>2</span><strong>Frame</strong><small>Confirm the visible area</small></li>
+          </ol>
+          <div class="privacy-seal">
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /> </svg>
+            <div><strong>Local session</strong><small id="setupPrivacyNote">No video will be saved</small></div>
+          </div>
+        </aside>
+
+        <section class="setup-content">
+          <div class="setup-panel is-active" data-setup-panel="1">
+            <p class="step-label">Step 1 of 2</p>
+            <h1>Choose your Zoom window</h1>
+            <p class="setup-lead">Share your Zoom gallery. ATTENTRIX will automatically adapt to the visible tiles. Only share audio if you want it in a local replay.</p>
+            <div class="window-instructions">
+              <div><span><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <path d="M9 9h.01" /> <path d="M15 9h.01" /> </svg></span><p><strong>Open Gallery View</strong>Keep the participant tiles visible in Zoom.</p></div>
+              <div><span><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /> </svg></span><p><strong>Choose Window</strong>Select Zoom from the browser share menu.</p></div>
+              <div><span><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z" /> <path d="M12 17v4" /> <path d="M8 21h8" /> <rect x="2" y="3" width="20" height="14" rx="2" /> </svg></span><p><strong>Keep Zoom visible</strong>Minimized windows may stop updating.</p></div>
+            </div>
+            <p class="inline-status" id="captureStatus" role="status">Waiting for a Zoom window.</p>
+            <div class="setup-actions">
+              <button class="button button-primary button-action" id="chooseZoomButton" type="button"><span class="button-label">Choose Zoom window</span><span class="button-glyph" aria-hidden="true"><svg width="18" height="18"><use href="#arrowRight"/></svg></span></button>
+              <button class="button button-quiet" id="tryDemoButton" type="button"><span class="button-label">Use guided demo</span></button>
+            </div>
+            <div class="demo-callout" id="demoCallout" hidden>
+              <div><strong>Guided demo ready</strong><p>Preview the full product with a sample 12-person room.</p></div>
+              <button class="button button-secondary button-action" id="startDemoButton" type="button"><span class="button-label">Start demo</span><span class="button-glyph" aria-hidden="true"><svg width="18" height="18"><use href="#arrowRight"/></svg></span></button>
+            </div>
+          </div>
+
+          <div class="setup-panel setup-panel-wide" data-setup-panel="2">
+            <p class="step-label">Step 2 of 2</p>
+            <h1>Frame your gallery</h1>
+            <p class="setup-lead">Drag across the preview to keep only the participant grid. Leave out Zoom controls and side panels.</p>
+            <div class="crop-workspace" id="cropWorkspace">
+              <video id="capturePreview" autoplay muted playsinline></video>
+              <div class="crop-selection" id="cropSelection" aria-hidden="true"></div>
+              <div class="crop-instruction" id="cropInstruction">Drag to frame the gallery</div>
+            </div>
+            <div class="crop-tools">
+              <button class="button button-quiet button-small" id="useFullWindowButton" type="button"><span class="button-label">Use full window</span></button>
+              <span id="cropDimensions">Full window selected</span>
+            </div>
+            <label class="recording-option" for="retainReviewVideo">
+              <input id="retainReviewVideo" type="checkbox">
+              <span><strong>Save this session locally for replay</strong><small>Shared meeting audio is included when the selected source provides it. Stored only on this computer. Audio is never analyzed. Use only with participant consent.</small></span>
+            </label>
+            <label class="recording-option recording-option-secondary" for="retainPresenterMicrophone">
+              <input id="retainPresenterMicrophone" type="checkbox" disabled>
+              <span><strong>Include presenter microphone</strong><small>Add your spoken explanation to the local replay so it can be reviewed beside the engagement timeline. ATTENTRIX does not analyze or upload this audio.</small></span>
+            </label>
+            <div class="setup-actions">
+              <button class="button button-primary button-action" id="startLiveButton" type="button"><span class="button-label">Start live view</span><span class="button-glyph" aria-hidden="true"><svg width="18" height="18"><use href="#arrowRight"/></svg></span></button>
+              <button class="button button-quiet" data-back-step="1" type="button"><span class="button-label">Choose another window</span></button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <section class="screen product-screen recording-screen" data-screen="recording" aria-label="Analyze a meeting recording">
+      <header class="product-header">
+        <button class="wordmark wordmark-button" id="recordingHomeButton" type="button" aria-label="Return to ATTENTRIX home">
+          <img class="brand-mark dark-mark" src="/static/attentrix-logo.png" alt="" width="32" height="32" aria-hidden="true">
+          <span class="brand-wordmark-image" aria-hidden="true"><img src="/static/attentrix-wordmark.png" alt="" width="1536" height="1024"></span>
+          <span class="sr-only">ATTENTRIX</span>
+        </button>
+        <span class="header-context">Recording analysis</span>
+        <button class="button button-quiet button-small" id="recordingExitButton" type="button"><span class="button-label">Back to home</span></button>
+      </header>
+
+      <main class="recording-shell">
+        <aside class="recording-progress" aria-label="Recording analysis progress">
+          <p class="kicker dark">Analyze a meeting</p>
+          <ol>
+            <li class="is-current" data-recording-step="1"><span>1</span><strong>Recording</strong><small>Choose an MP4 or WebM file</small></li>
+            <li data-recording-step="2"><span>2</span><strong>Gallery</strong><small>Frame the participant area</small></li>
+            <li data-recording-step="3"><span>3</span><strong>Analysis</strong><small>Process the meeting locally</small></li>
+          </ol>
+          <div class="privacy-seal">
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /> </svg>
+            <div><strong>Local processing</strong><small>The file never leaves this computer</small></div>
+          </div>
+        </aside>
+
+        <section class="recording-content">
+          <div class="recording-panel is-active" data-recording-panel="1">
+            <p class="step-label">Step 1 of 3</p>
+            <h1>Choose a recording</h1>
+            <p class="setup-lead">Use a Zoom gallery recording in MP4 or WebM format. Audio can play during review, but ATTENTRIX does not analyze it.</p>
+            <label class="recording-dropzone" id="recordingDropZone" for="recordingFileInput">
+              <input id="recordingFileInput" type="file" accept="video/mp4,video/webm,.mp4,.webm">
+              <span class="recording-file-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> </svg></span>
+              <strong>Choose a recording</strong>
+              <span>or drop an MP4 or WebM file here</span>
+              <small id="recordingLimitCopy">Stored and analyzed locally</small>
+            </label>
+            <div class="recording-file-summary" id="recordingFileSummary" hidden>
+              <div><strong id="recordingFileName">Meeting recording</strong><span id="recordingFileDetails"></span></div>
+              <button class="button button-quiet button-small" id="replaceRecordingButton" type="button"><span class="button-label">Replace file</span></button>
+            </div>
+          </div>
+
+          <div class="recording-panel recording-panel-wide" data-recording-panel="2">
+            <p class="step-label">Step 2 of 3</p>
+            <h1>Frame the participant gallery.</h1>
+            <p class="setup-lead">Drag across the preview to keep the participant tiles. Exclude controls, captions, and side panels when possible.</p>
+            <div class="upload-crop-workspace" id="uploadCropWorkspace">
+              <video id="uploadPreview" muted playsinline preload="metadata"></video>
+              <div class="crop-selection" id="uploadCropSelection" aria-hidden="true"></div>
+              <div class="crop-instruction" id="uploadCropInstruction">Drag to frame the gallery</div>
+            </div>
+            <div class="upload-preview-controls">
+              <button class="button button-quiet button-small" id="toggleUploadPreviewButton" type="button"><span class="button-label">Play preview</span></button>
+              <label for="uploadPreviewScrubber"><span class="sr-only">Preview time</span><input id="uploadPreviewScrubber" type="range" min="0" max="1" step="0.1" value="0"></label>
+              <span id="uploadPreviewTime">00:00 / 00:00</span>
+            </div>
+            <div class="crop-tools">
+              <button class="button button-quiet button-small" id="useFullUploadButton" type="button"><span class="button-label">Use full recording</span></button>
+              <span id="uploadCropDimensions">Full recording selected</span>
+            </div>
+            <div class="setup-actions">
+              <button class="button button-primary button-action" id="startRecordingAnalysisButton" type="button"><span class="button-label">Analyze recording</span><span class="button-glyph" aria-hidden="true"><svg width="18" height="18"><use href="#arrowRight"/></svg></span></button>
+              <button class="button button-quiet" id="backToRecordingFileButton" type="button"><span class="button-label">Choose another file</span></button>
+            </div>
+          </div>
+
+          <div class="recording-panel recording-panel-wide" data-recording-panel="3">
+            <p class="step-label">Step 3 of 3</p>
+            <h1>Reading the meeting.</h1>
+            <p class="setup-lead">Your recording is being analyzed on this computer. You can return home or minimize this tab while the local app keeps running.</p>
+            <div class="recording-analysis-stage">
+              <canvas id="recordingAnalysisPreview" aria-label="Current frame being analyzed"></canvas>
+              <div class="analysis-stage-copy">
+                <span id="recordingAnalysisPhase">Preparing the local model</span>
+                <strong id="recordingAnalysisTime">00:00</strong>
+              </div>
+            </div>
+            <div class="analysis-progress-row">
+              <progress id="recordingAnalysisProgress" aria-label="Recording analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%" max="100" value="0">0%</progress>
+              <strong id="recordingAnalysisPercent">0%</strong>
+            </div>
+            <p class="inline-status" id="recordingAnalysisStatus" role="status">The first model check can take a moment.</p>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <section class="screen live-screen" data-screen="live" aria-label="ATTENTRIX live presenter view">
+      <header class="live-header">
+        <button class="wordmark wordmark-button compact-wordmark" id="liveHomeButton" type="button" aria-label="Return to ATTENTRIX home">
+          <img class="brand-mark dark-mark" src="/static/attentrix-logo.png" alt="" width="32" height="32" aria-hidden="true">
+          <span class="brand-wordmark-image" aria-hidden="true"><img src="/static/attentrix-wordmark.png" alt="" width="1536" height="1024"></span>
+          <span class="sr-only">ATTENTRIX</span>
+        </button>
+        <div class="live-status"><span class="live-dot"></span><strong id="liveStatusText">Live</strong><span id="sessionTimer">00:00</span><span class="recording-indicator" id="recordingIndicator" hidden>Local replay on</span></div>
+        <div class="live-header-actions">
+          <button class="button button-pause button-small" id="pauseSessionButton" type="button" aria-pressed="false"><span class="button-label">Pause</span></button>
+          <button class="button button-danger button-small" id="endSessionButton" type="button"><span class="button-label">End session</span></button>
+        </div>
+      </header>
+
+      <main class="live-layout">
+        <section class="gallery-stage" aria-label="Visible participant gallery">
+          <canvas id="galleryCanvas"></canvas>
+          <video id="liveCaptureSource" autoplay muted playsinline hidden></video>
+          <canvas id="processingCanvas" hidden></canvas>
+          <div class="stage-message" id="stageMessage" hidden></div>
+        </section>
+
+        <aside class="insight-rail" aria-label="Presenter guidance">
+          <div class="room-guidance" data-action="observe">
+            <p class="rail-label">Room signal</p>
+            <h1 id="roomTitle">Waiting for a visible cue</h1>
+            <p id="roomMessage">Keep the Zoom gallery visible while ATTENTRIX looks again.</p>
+          </div>
+
+          <div class="metric-stack">
+            <div class="live-metric"><div><span>Highly engaged</span><strong id="highlyEngagedValue">0%</strong></div><div class="metric-track"><span id="highlyEngagedBar"></span></div></div>
+            <div class="live-metric"><div><span>Following</span><strong id="followingValue">0%</strong></div><div class="metric-track"><span id="followingBar"></span></div></div>
+            <div class="live-metric"><div><span>Confused</span><strong id="confusionValue">0%</strong></div><div class="metric-track"><span id="confusionBar"></span></div></div>
+            <div class="live-metric"><div><span>Attention drift</span><strong id="driftValue">0%</strong></div><div class="metric-track"><span id="driftBar"></span></div></div>
+          </div>
+
+          <div class="coverage-row">
+            <div><span>Visible cues</span><strong id="coverageValue">0 visible</strong></div>
+            <span class="freshness-badge" id="freshnessBadge">Waiting</span>
+          </div>
+
+          <div class="participant-section">
+            <div class="participant-heading"><h2>Current cues</h2><span id="participantCountValue">0</span></div>
+            <div class="participant-list" id="participantList"></div>
+          </div>
+        </aside>
+      </main>
+
+      <dialog class="confirm-dialog" id="endSessionDialog" aria-labelledby="endSessionTitle">
+        <form method="dialog">
+          <p class="kicker dark">Finish session</p>
+          <h2 id="endSessionTitle">End the live view?</h2>
+          <p id="endSessionCopy">ATTENTRIX will stop window capture and prepare the local session report.</p>
+          <div class="dialog-actions">
+            <button class="button button-quiet" value="cancel" type="submit"><span class="button-label">Keep session open</span></button>
+            <button class="button button-danger" id="confirmEndSessionButton" value="confirm" type="button"><span class="button-label">End and view report</span></button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <section class="screen report-screen" data-screen="report" aria-label="ATTENTRIX session report">
+      <header class="product-header report-header">
+        <button class="wordmark wordmark-button" id="reportHomeButton" type="button" aria-label="Return to ATTENTRIX home"><img class="brand-mark dark-mark" src="/static/attentrix-logo.png" alt="" width="32" height="32" aria-hidden="true"><span class="brand-wordmark-image" aria-hidden="true"><img src="/static/attentrix-wordmark.png" alt="" width="1536" height="1024"></span><span class="sr-only">ATTENTRIX</span></button>
+        <span class="header-context">Session report</span>
+        <button class="button button-primary button-small button-action" id="newSessionButton" type="button"><span class="button-label">New session</span><span class="button-glyph" aria-hidden="true"><svg width="18" height="18"><use href="#arrowRight"/></svg></span></button>
+      </header>
+
+      <main class="report-main">
+        <section class="report-intro">
+          <p class="kicker dark">Session complete</p>
+          <h1 id="reportTitle">Session overview</h1>
+          <p id="reportSubtitle">A room-level summary of the visible attention cues collected during this session.</p>
+          <div class="report-actions">
+            <a class="button button-secondary" id="downloadCsvButton" href="#" download><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg><span class="button-label">Timeline CSV</span></a>
+            <a class="button button-quiet" id="downloadJsonButton" href="#" download><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg><span class="button-label">Summary JSON</span></a>
+            <a class="button button-quiet" id="downloadTransportButton" href="#" download><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg><span class="button-label">Channel metrics</span></a>
+          </div>
+        </section>
+
+        <section class="report-metrics" aria-label="Session metrics">
+          <div><span>Average highly engaged</span><strong id="reportHighlyEngaged">0%</strong></div>
+          <div><span>Average following</span><strong id="reportFollowing">0%</strong></div>
+          <div><span>Average confusion</span><strong id="reportConfusion">0%</strong></div>
+          <div><span>Average attention drift</span><strong id="reportDrift">0%</strong></div>
+          <div><span>Average visible cues</span><strong id="reportCoverage">0.0</strong></div>
+        </section>
+
+        <section class="report-replay" id="reportReplaySection" aria-labelledby="reportReplayTitle" hidden>
+          <div class="replay-heading">
+            <div>
+              <p class="kicker dark">Synchronized replay</p>
+              <h2 id="reportReplayTitle">Session replay</h2>
+            </div>
+            <p>Jump to a moment in the recording to see which visible cues shaped the guidance.</p>
+          </div>
+          <div class="replay-layout">
+            <div class="replay-media-column">
+              <div class="replay-media-frame" id="reportReplayFrame">
+                <video id="reportReplayVideo" controls playsinline preload="metadata"></video>
+                <div class="replay-overlay" id="reportReplayOverlay" aria-hidden="true"></div>
+              </div>
+              <div class="replay-time-row"><strong id="reportReplayTime">00:00</strong><span id="reportReplaySampleStatus">Waiting for playback</span></div>
+            </div>
+            <aside class="replay-insight" id="reportReplayInsight" data-action="observe">
+              <p class="rail-label">At this moment</p>
+              <h3 id="reportReplayRoomTitle">Waiting for a visible cue</h3>
+              <p id="reportReplayRoomMessage">Play the recording to review the synchronized signal.</p>
+              <dl class="replay-rates">
+                <div><dt>Highly engaged</dt><dd id="reportReplayHighlyEngaged">0%</dd></div>
+                <div><dt>Following</dt><dd id="reportReplayFollowing">0%</dd></div>
+                <div><dt>Confused</dt><dd id="reportReplayConfused">0%</dd></div>
+                <div><dt>Attention drift</dt><dd id="reportReplayDrift">0%</dd></div>
+              </dl>
+              <div class="replay-participant-heading"><strong>Visible cues</strong><span id="reportReplayParticipantCount">0</span></div>
+              <div class="replay-participant-list" id="reportReplayParticipantList"></div>
+            </aside>
+          </div>
+          <div class="replay-timeline-wrap">
+            <div class="replay-timeline" id="reportReplayTimeline" aria-label="Seek through the room signal timeline"></div>
+            <div class="replay-timeline-axis"><span>Start</span><span id="reportReplayTimelineMid">Middle</span><span id="reportReplayTimelineEnd">End</span></div>
+          </div>
+          <div class="chart-legend replay-legend"><span class="legend-highly-engaged">Highly engaged</span><span class="legend-following">Following</span><span class="legend-confused">Confused</span><span class="legend-drift">Drift</span><span class="legend-unknown">No face cue</span></div>
+          <p class="chart-note">These are model estimates from visible behavior, not direct measures of attention or intent. Use the replay alongside your knowledge of the meeting.</p>
+        </section>
+
+        <section class="report-grid">
+          <article class="timeline-panel">
+            <div class="panel-heading"><div><p class="kicker dark">Room timeline</p><h2>How the audience changed</h2></div></div>
+            <canvas id="reportChart" role="img" aria-label="One hundred percent stacked timeline showing the share of measurable participants who were engaged, confused, or drifting" aria-describedby="reportChartNote"></canvas>
+            <div class="chart-legend report-chart-legend" id="reportChartLegend" aria-label="Audience state legend"><span class="legend-engaged">Engaged</span><span class="legend-confused">Confused</span><span class="legend-drift">Drifting</span></div>
+            <p class="chart-note" id="reportChartNote">Each vertical slice totals 100% of visible cues. Engaged includes highly engaged and following. Missing face cues remain as gaps.</p>
+          </article>
+          <aside class="report-notes">
+            <p class="kicker dark">Reading the report</p>
+            <h2 id="reportActionTitle">Room signal summary</h2>
+            <p id="reportActionText">Use this report alongside your own knowledge of the session.</p>
+            <dl>
+              <div><dt>Usable samples</dt><dd id="reportSamples">0</dd></div>
+              <div><dt>Duration</dt><dd id="reportDuration">00:00</dd></div>
+              <div><dt>Peak confusion</dt><dd id="reportPeakConfusion">0%</dd></div>
+              <div><dt>Peak drift</dt><dd id="reportPeakDrift">0%</dd></div>
+            </dl>
+          </aside>
+        </section>
+
+        <section class="semantic-channel-receipt" id="semanticChannelReceipt" aria-label="Semantic channel check" hidden>
+          <div class="semantic-channel-heading"><span>Semantic channel</span><strong>Live transport check</strong></div>
+          <div><span>Payload reduction</span><strong id="reportSemanticReduction">0%</strong></div>
+          <div><span>Output agreement</span><strong id="reportSemanticAgreement">0%</strong></div>
+          <div><span>Local delivery p50</span><strong id="reportSemanticLatency">Not measured</strong></div>
+        </section>
+
+        <section class="privacy-receipt">
+          <div><strong>Privacy receipt</strong><span id="reportAudioPrivacy">No audio analyzed</span><span id="reportVideoPrivacy">No video retained</span><span id="reportIdentityPrivacy">No participant names stored</span></div>
+          <p>Saved in ATTENTRIX&rsquo;s local session folder on this computer.</p>
+        </section>
+      </main>
+    </section>
+  </body>
+</html>

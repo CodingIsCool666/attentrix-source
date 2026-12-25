@@ -1,0 +1,13 @@
+*
+!*/
+!*.py
+!*.js
+!*.css
+!*.html
+!*.md
+!.gitignore
+!LICENSE
+!NOTICE
+!src/tavc/signalroom/static/*.png
+!src/tavc/signalroom/static/lucide-LICENSE.txt
+!src/tavc/signalroom/static/assets/*

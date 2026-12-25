@@ -1,0 +1,26 @@
+Task-Aware Audience Feedback and ATTENTRIX
+Copyright 2026 Jun-Yan Lin and Yuji Lee
+
+LICENSING AND PUBLICATION STATUS
+
+The Apache License, Version 2.0 included in this working tree is the proposed
+license for first-party repository code and documentation in a future public
+beta source release. It is not, by itself, authorization to publish this
+repository. Before publication, both identified contributors, Jun-Yan Lin and
+Yuji Lee, must confirm in writing that the first-party material selected for
+export may be distributed under Apache-2.0.
+
+The directory research/collaborator_baselines/ contains snapshots imported
+from private repositories maintained by Yuji Lee. It is excluded from the
+proposed public source export and is not offered under this repository's
+Apache-2.0 proposal unless and until it receives a separate written license.
+
+Datasets, participant recordings, labels, generated results, model-training
+inputs, credentials, and other private local artifacts are not distributed by
+this notice. Third-party libraries, model runtimes, fonts, icons, and other
+third-party materials remain subject to their respective licenses and notices.
+The ATTENTRIX name and branding are not licensed except as permitted by
+Section 6 of Apache-2.0.
+
+This notice records release scope and required publication approvals. It does
+not alter Apache-2.0 for material that is validly released under that license.
